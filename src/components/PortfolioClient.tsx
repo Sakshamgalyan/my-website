@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useMemo, useState, type FormEvent } from "react";
+import { Suspense, useMemo, useState, useEffect, type FormEvent } from "react";
 import { motion } from "framer-motion";
 import {
   Github, Linkedin, Mail, Phone, ArrowUpRight, Code2, Server, Cloud, Brain, Database, Cpu,
@@ -22,7 +22,7 @@ const kubotaImg = "/project-kubota.png";
 
 const skills = [
   { icon: Server, label: "Backend", items: ["Node.js", "NestJS", "FastAPI", "Express", "WebSockets", "REST"] },
-  { icon: Code2, label: "Frontend", items: ["React", "Next.js", "TypeScript", "Docusaurus"] },
+  { icon: Code2, label: "Frontend & 3D", items: ["React", "Next.js", "TypeScript", "Three.js", "WebGL", "Docusaurus"] },
   { icon: Database, label: "Databases", items: ["PostgreSQL", "MongoDB", "MySQL", "Indexing"] },
   { icon: Cloud, label: "DevOps / Cloud", items: ["AWS EC2", "S3", "RDS", "Docker", "CI/CD"] },
   { icon: Brain, label: "AI / ML", items: ["TensorFlow", "PyTorch", "OpenCV", "LLM Integration"] },
@@ -83,7 +83,7 @@ const projects = [
       "Attendance, grading, and announcements flows end-to-end.",
     ],
     links: [
-      { label: "GitHub", href: "https://github.com", icon: Github },
+      { label: "GitHub", href: "https://github.com/sakshamgalyan", icon: Github },
     ],
   },
   {
@@ -103,6 +103,7 @@ const projects = [
     ],
     links: [
       { label: "Live", href: "https://paysecure.example.com", icon: ExternalLink },
+      { label: "GitHub", href: "https://github.com/sakshamgalyan", icon: Github },
     ],
   },
   {
@@ -122,6 +123,7 @@ const projects = [
     ],
     links: [
       { label: "Live", href: "https://dashboard.metalixia.com", icon: ExternalLink },
+      { label: "GitHub", href: "https://github.com/sakshamgalyan", icon: Github },
     ],
   },
   {
@@ -140,7 +142,7 @@ const projects = [
       "Edge-deployed pipeline for shopfloor cameras.",
     ],
     links: [
-      { label: "GitHub", href: "https://github.com", icon: Github },
+      { label: "GitHub", href: "https://github.com/sakshamgalyan", icon: Github },
     ],
   },
 ];
@@ -215,27 +217,37 @@ function ResumeButton() {
 type Project = (typeof projects)[number];
 
 function ProjectModal({ project, onClose }: { project: Project | null; onClose: () => void }) {
+  const [cachedProject, setCachedProject] = useState<Project | null>(project);
+
+  useEffect(() => {
+    if (project) {
+      setCachedProject(project);
+    }
+  }, [project]);
+
+  const active = project || cachedProject;
+
   return (
     <Dialog open={!!project} onOpenChange={(o: boolean) => { if (!o) { onClose(); track("project_modal_close"); } }}>
       <DialogContent
-        className="max-w-2xl neu-lg border-0 p-0 overflow-hidden bg-background"
+        className="max-w-2xl w-[92vw] md:w-full neu-lg border-0 p-0 overflow-hidden bg-background max-h-[85vh] flex flex-col rounded-3xl"
         aria-describedby="project-modal-desc"
       >
-        {project && (
-          <div>
-            <div className="relative h-56 overflow-hidden">
-              <img src={project.image} alt={`${project.title} preview`} className="w-full h-full object-cover" />
+        {active && (
+          <div className="overflow-y-auto max-h-[85vh] custom-scrollbar pr-0.5">
+            <div className="relative h-52 sm:h-60 overflow-hidden shrink-0">
+              <img src={active.image} alt={`${active.title} preview`} className="w-full h-full object-cover" />
             </div>
             <div className="p-6 md:p-8">
-              <DialogTitle className="text-2xl font-bold mb-1">{project.title}</DialogTitle>
+              <DialogTitle className="text-2xl font-bold mb-1">{active.title}</DialogTitle>
               <DialogDescription id="project-modal-desc" className="text-primary text-sm font-medium mb-4">
-                {project.stack}
+                {active.stack}
               </DialogDescription>
-              <p className="text-sm text-foreground/80 leading-relaxed mb-5">{project.description}</p>
+              <p className="text-sm text-foreground/80 leading-relaxed mb-5">{active.description}</p>
 
               <h4 className="text-xs uppercase tracking-widest text-muted-foreground mb-3">Case highlights</h4>
               <ul className="space-y-2 mb-6">
-                {project.highlights.map((h, i) => (
+                {active.highlights.map((h, i) => (
                   <li key={i} className="flex gap-3 text-sm text-foreground/85">
                     <CheckCircle2 className="w-4 h-4 text-primary shrink-0 mt-0.5" />
                     <span>{h}</span>
@@ -245,7 +257,7 @@ function ProjectModal({ project, onClose }: { project: Project | null; onClose: 
 
               <h4 className="text-xs uppercase tracking-widest text-muted-foreground mb-3">Tech stack</h4>
               <div className="flex flex-wrap gap-2 mb-6">
-                {project.tech.map((t) => (
+                {active.tech.map((t) => (
                   <span key={t} className="text-xs px-3 py-1.5 rounded-full neu-inset text-muted-foreground">
                     {t}
                   </span>
@@ -253,13 +265,13 @@ function ProjectModal({ project, onClose }: { project: Project | null; onClose: 
               </div>
 
               <div className="flex flex-wrap gap-3">
-                {project.links.map((l) => (
+                {active.links.map((l) => (
                   <a
                     key={l.label}
                     href={l.href}
                     target="_blank"
                     rel="noreferrer"
-                    aria-label={`Open ${project.title} ${l.label} link in a new tab`}
+                    aria-label={`Open ${active.title} ${l.label} link in a new tab`}
                     className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-medium neu-sm hover:-translate-y-0.5 active:neu-pressed transition-all text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   >
                     <l.icon className="w-4 h-4" /> {l.label}
@@ -717,10 +729,10 @@ export default function PortfolioClient() {
               <a href="tel:8053800541" className="flex items-center gap-3 p-3 rounded-xl hover:neu-inset transition-all text-sm">
                 <Phone className="w-4 h-4 text-primary" /> 8053800541
               </a>
-              <a href="https://linkedin.com" target="_blank" rel="noreferrer" className="flex items-center gap-3 p-3 rounded-xl hover:neu-inset transition-all text-sm">
+              <a href="https://www.linkedin.com/in/sakshamgalyan" target="_blank" rel="noreferrer" className="flex items-center gap-3 p-3 rounded-xl hover:neu-inset transition-all text-sm">
                 <Linkedin className="w-4 h-4 text-primary" /> LinkedIn
               </a>
-              <a href="https://github.com" target="_blank" rel="noreferrer" className="flex items-center gap-3 p-3 rounded-xl hover:neu-inset transition-all text-sm">
+              <a href="https://github.com/sakshamgalyan" target="_blank" rel="noreferrer" className="flex items-center gap-3 p-3 rounded-xl hover:neu-inset transition-all text-sm">
                 <Github className="w-4 h-4 text-primary" /> GitHub
               </a>
             </div>
