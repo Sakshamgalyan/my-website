@@ -21,47 +21,49 @@ const metalixiaImg = "/project-metalixia.png";
 const kubotaImg = "/project-kubota.png";
 
 const skills = [
-  { icon: Server, label: "Backend", items: ["Node.js", "NestJS", "FastAPI", "Express", "WebSockets", "REST"] },
-  { icon: Code2, label: "Frontend & 3D", items: ["React", "Next.js", "TypeScript", "Three.js", "WebGL", "Docusaurus"] },
-  { icon: Database, label: "Databases", items: ["PostgreSQL", "MongoDB", "MySQL", "Indexing"] },
-  { icon: Cloud, label: "DevOps / Cloud", items: ["AWS EC2", "S3", "RDS", "Docker", "CI/CD"] },
-  { icon: Brain, label: "AI / ML", items: ["TensorFlow", "PyTorch", "OpenCV", "LLM Integration"] },
-  { icon: Cpu, label: "Concepts", items: ["System Design", "DSA", "Distributed Systems", "Multithreading"] },
+  { icon: Code2, label: "Frontend", items: ["React.js", "Next.js", "TypeScript", "Redux/Context", "styled-components", "Docusaurus"] },
+  { icon: Cpu, label: "Graphics / 3D", items: ["Three.js", "WebGL", "Interactive 3D Rendering"] },
+  { icon: Server, label: "Backend", items: ["Node.js", "NestJS", "Express.js", "REST APIs", "WebSockets (Socket.io)", "JWT", "OAuth 2.0", "FFmpeg"] },
+  { icon: Cloud, label: "Mobile", items: ["Flutter", "Dart", "Android Deployment", "FCM (Push Notifications)", "Firebase Auth"] },
+  { icon: Database, label: "Databases", items: ["MongoDB", "MySQL", "PostgreSQL", "Schema Design", "Indexing", "Query Optimization"] },
+  { icon: Cloud, label: "DevOps / Cloud", items: ["AWS (EC2, S3, RDS)", "Docker", "CI/CD", "GitHub Actions", "Linux Management"] },
+  { icon: Brain, label: "AI / ML", items: ["TensorFlow", "PyTorch", "Scikit-learn", "OpenCV", "Computer Vision", "LLM Integration"] },
+  { icon: Cpu, label: "Concepts & Languages", items: ["System Design (LLD/HLD)", "DSA (C++)", "Multithreading", "Distributed Systems", "JavaScript", "Python", "Dart", "C/C++"] },
 ];
 
 const experience = [
   {
     company: "Paysecure",
-    role: "SDE-1 · Full-Stack Engineer",
+    role: "SDE-1 (Full-Stack Engineer (Frontend-Leaning))",
     period: "Apr 2025 – Present",
     location: "Jaipur, Rajasthan",
     bullets: [
-      "Engineered production-grade IBAN-based payment backend with secure REST APIs, validation, and rate limiting for real-time transactions.",
-      "Integrated ML fraud detection pipeline — 94.3% precision, 38% fewer fraudulent transactions, ~$12K/month saved in chargebacks.",
-      "Architected Docusaurus + React developer docs (Merchant Guide) — cut onboarding time by 30%.",
-      "Migrated core dashboard to TypeScript with unit tests and ESLint-enforced quality, owning API-to-UI delivery.",
+      "Built and published an internal React component library as a private NPM package with Storybook + Chromatic, standardising reusable UI components and improving design consistency across products.",
+      "Migrated 5+ business modules from Thymeleaf-based server-rendered pages to React, modernising the dashboard by adopting TypeScript, reusable component architecture, and ESLint-enforced code quality.",
+      "Architected and launched a developer documentation portal using Docusaurus, React, OpenAPI, and interactive API references, implementing SEO best practices to improve discoverability and reduce developer onboarding effort.",
+      "Designed and delivered an end-to-end IBAN payment workflow, implementing secure REST APIs, transaction orchestration, validation, and real-time payment processing.",
     ],
   },
   {
-    company: "Metalixia",
+    company: "Metalixia (dashboard.metalixia.com)",
     role: "Freelance Full-Stack Developer",
     period: "Remote",
-    location: "dashboard.metalixia.com",
+    location: "Remote",
     bullets: [
-      "Sole developer: shipped an employee management dashboard end-to-end — backend, frontend, infra, deployment. Zero downtime since launch.",
-      "NestJS REST API with RBAC for 6+ user roles, JWT auth, and optimized PostgreSQL schema.",
-      "Cross-platform Flutter app on top of the same API — native feel on iOS and Android.",
+      "Sole developer: architected and shipped internal employee management dashboard — owning backend, frontend, infra, and deployment with zero downtime since launch.",
+      "Built NestJS REST API backend with RBAC for 6+ user roles, JWT auth, and PostgreSQL schema design with optimized queries.",
+      "Developed cross-platform Flutter mobile app consuming the same backend APIs — delivering a native-feel experience on both iOS and Android for on-the-go employee management.",
     ],
   },
   {
-    company: "Escorts Kubota Ltd",
+    company: "ESCORTS KUBOTA LTD",
     role: "AI/ML Engineering Intern",
     period: "Jan 2025 – Apr 2025",
     location: "Faridabad, Haryana",
     bullets: [
-      "Real-time deep-learning circlip defect detector on assembly lines — 91.1% mAP, contributing to ₹3L+ savings.",
-      "PyQt5 GUI wired to a Mitsubishi PLC via MC Protocol; MySQL analytics logging for production managers.",
-      "Optimized inference pipeline for edge deployment, matching real-time line speeds.",
+      "Built real-time deep learning model for circlip defect detection on assembly lines — 91.1% mAP, replacing manual QC and contributing to 3L+(INR) in cost savings.",
+      "Developed PyQt5 GUI integrated with Mitsubishi PLC via MC Protocol; MySQL-based analytics logging for production managers.",
+      "Optimised inference pipeline for edge deployment, reducing detection latency to match real-time assembly line speeds.",
     ],
   },
 ];
@@ -202,10 +204,25 @@ function trackResumeDownload() {
 }
 
 function ResumeButton() {
+  const [downloadUrl, setDownloadUrl] = useState("/SAKSHAM_YOP_2025.pdf");
+  const [downloadName, setDownloadName] = useState("SAKSHAM_YOP_2025.pdf");
+
+  useEffect(() => {
+    fetch("/api/public/resume")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.ok) {
+          if (data.url) setDownloadUrl(`${data.url}?v=${Date.now()}`);
+          if (data.downloadName) setDownloadName(data.downloadName);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
   return (
     <a
-      href={resumeAsset.url}
-      download="Saksham_Resume.pdf"
+      href={downloadUrl}
+      download={downloadName}
       onClick={trackResumeDownload}
       className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl text-sm font-medium neu-sm hover:-translate-y-0.5 active:neu-pressed transition-all duration-200 text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
     >
@@ -346,7 +363,7 @@ function ContactForm() {
             required
             maxLength={255}
             className="mt-2 w-full px-4 py-3 rounded-xl neu-inset bg-transparent outline-none text-sm focus:ring-2 focus:ring-primary/40"
-            placeholder="you@example.com"
+            placeholder="email@example.com"
           />
         </label>
       </div>
@@ -509,11 +526,7 @@ export default function PortfolioClient() {
           variants={fadeUp}
           className="neu p-8 md:p-10 text-lg leading-relaxed text-foreground/85"
         >
-          Backend-focused engineer with production experience shipping scalable APIs, real-time systems,
-          and cloud infrastructure end-to-end. I've independently built and deployed full products —
-          backend, mobile app, and infra — as a sole developer, with a strong grasp of system design,
-          authentication, low-latency pipelines, and CI/CD. Looking for a backend or full-stack role at
-          a product-driven team where I can take ownership, move fast, and build things that matter.
+          Full-stack engineer with a frontend-heavy skill set — React, Next.js, TypeScript, and component-driven UI architecture — backed by production backend experience in NestJS/Node.js and Java Spring Boot. I've independently designed and shipped complete products end-to-end as a sole developer, from interactive dashboards and design systems to the APIs and infra behind them. Comfortable owning a feature from UI to database, with a strong foundation in system design, authentication, and CI/CD. Looking for a frontend or full-stack role at a product-driven team where UI craft and engineering rigor both matter.
         </motion.p>
       </Section>
 

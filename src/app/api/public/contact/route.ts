@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { addMessage } from "@/lib/messagesStore";
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -31,9 +32,10 @@ export async function POST(request: Request) {
       );
     }
 
-    console.log("[contact form submission]", { name, email, message });
-    
-    return NextResponse.json({ ok: true }, { status: 200, headers: CORS_HEADERS });
+    const savedMsg = addMessage({ name, email, message });
+    console.log("[contact form submission saved]", savedMsg);
+
+    return NextResponse.json({ ok: true, id: savedMsg.id }, { status: 200, headers: CORS_HEADERS });
   } catch (error) {
     console.error("Error handling contact submission:", error);
     return NextResponse.json({ ok: false, error: "Server error" }, { status: 500, headers: CORS_HEADERS });
