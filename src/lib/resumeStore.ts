@@ -12,6 +12,7 @@ export interface ResumeVersion {
 }
 
 const DATA_DIR = path.join(process.cwd(), "data");
+const DATA_RESUMES_DIR = path.join(DATA_DIR, "resumes");
 const RESUMES_META_FILE = path.join(DATA_DIR, "resumes.json");
 const PUBLIC_DIR = path.join(process.cwd(), "public");
 const PUBLIC_RESUMES_DIR = path.join(PUBLIC_DIR, "resumes");
@@ -19,6 +20,9 @@ const PUBLIC_RESUMES_DIR = path.join(PUBLIC_DIR, "resumes");
 function ensureDirectories() {
   if (!fs.existsSync(DATA_DIR)) {
     fs.mkdirSync(DATA_DIR, { recursive: true });
+  }
+  if (!fs.existsSync(DATA_RESUMES_DIR)) {
+    fs.mkdirSync(DATA_RESUMES_DIR, { recursive: true });
   }
   if (!fs.existsSync(PUBLIC_DIR)) {
     fs.mkdirSync(PUBLIC_DIR, { recursive: true });
@@ -66,14 +70,26 @@ export function addResumeVersion(buffer: Buffer, originalName: string, customVer
   const safeTag = versionTag.replace(/[^a-zA-Z0-9_-]/g, "_");
   const filename = `${safeTag}_${timestamp}.pdf`;
 
-  const versionFilePath = path.join(PUBLIC_RESUMES_DIR, filename);
-  fs.writeFileSync(versionFilePath, buffer);
+  // Write to both data/resumes and public/resumes for dual persistence
+  const dataFilePath = path.join(DATA_RESUMES_DIR, filename);
+  const publicFilePath = path.join(PUBLIC_RESUMES_DIR, filename);
+  
+  fs.writeFileSync(dataFilePath, buffer);
+  try {
+    fs.writeFileSync(publicFilePath, buffer);
+  } catch (e) {
+    console.warn("Could not write to public/resumes directory:", e);
+  }
 
   // Also copy to main static path public/SAKSHAM_YOP_2025.pdf for direct URL access
   const mainResumePath = path.join(PUBLIC_DIR, "SAKSHAM_YOP_2025.pdf");
   const fallbackPath = path.join(PUBLIC_DIR, "resume.pdf");
-  fs.writeFileSync(mainResumePath, buffer);
-  fs.writeFileSync(fallbackPath, buffer);
+  try {
+    fs.writeFileSync(mainResumePath, buffer);
+    fs.writeFileSync(fallbackPath, buffer);
+  } catch (e) {
+    console.warn("Could not write to public root pdfs:", e);
+  }
 
   // Unmark previous active versions
   versions.forEach((v) => (v.isActive = false));
@@ -99,18 +115,86 @@ export function setActiveResume(id: string): ResumeVersion | null {
   const target = versions.find((v) => v.id === id);
   if (!target) return null;
 
-  const versionFilePath = path.join(PUBLIC_RESUMES_DIR, target.filename);
-  if (fs.existsSync(versionFilePath)) {
-    const buffer = fs.readFileSync(versionFilePath);
-    const mainResumePath = path.join(PUBLIC_DIR, "SAKSHAM_YOP_2025.pdf");
-    const fallbackPath = path.join(PUBLIC_DIR, "resume.pdf");
-    fs.writeFileSync(mainResumePath, buffer);
-    fs.writeFileSync(fallbackPath, buffer);
+  const dataFilePath = path.join(DATA_RESUMES_DIR, target.filename);
+  const publicFilePath = path.join(PUBLIC_RESUMES_DIR, target.filename);
+
+  let buffer: Buffer | null = null;
+  if (fs.existsSync(dataFilePath)) {
+    buffer = fs.readFileSync(dataFilePath);
+  } else if (fs.existsSync(publicFilePath)) {
+    buffer = fs.readFileSync(publicFilePath);
+  }
+
+  if (buffer) {
+    try {
+      const mainResumePath = path.join(PUBLIC_DIR, "SAKSHAM_YOP_2025.pdf");
+      const fallbackPath = path.join(PUBLIC_DIR, "resume.pdf");
+      fs.writeFileSync(mainResumePath, buffer);
+      fs.writeFileSync(fallbackPath, buffer);
+    } catch (e) {
+      console.warn("Could not write active resume copies:", e);
+    }
   }
 
   versions.forEach((v) => (v.isActive = v.id === id));
   saveVersions(versions);
   return target;
+}
+
+export function getResumeBuffer(idOrFilename?: string): { buffer: Buffer; filename: string; versionTag: string } | null {
+  ensureDirectories();
+  const versions = getResumeVersions();
+  let target: ResumeVersion | null = null;
+
+  if (idOrFilename) {
+    target = versions.find((v) => v.id === idOrFilename || v.filename === idOrFilename || v.versionTag === idOrFilename) || null;
+  }
+
+  if (!target) {
+    target = getActiveResume();
+  }
+
+  // Attempt to read from identified target
+  if (target) {
+    const dataPath = path.join(DATA_RESUMES_DIR, target.filename);
+    if (fs.existsSync(dataPath)) {
+      return {
+        buffer: fs.readFileSync(dataPath),
+        filename: target.filename,
+        versionTag: target.versionTag,
+      };
+    }
+
+    const publicPath = path.join(PUBLIC_RESUMES_DIR, target.filename);
+    if (fs.existsSync(publicPath)) {
+      return {
+        buffer: fs.readFileSync(publicPath),
+        filename: target.filename,
+        versionTag: target.versionTag,
+      };
+    }
+  }
+
+  // Fallback to static SAKSHAM_YOP_2025.pdf in public directory
+  const mainStaticPath = path.join(PUBLIC_DIR, "SAKSHAM_YOP_2025.pdf");
+  if (fs.existsSync(mainStaticPath)) {
+    return {
+      buffer: fs.readFileSync(mainStaticPath),
+      filename: "SAKSHAM_YOP_2025.pdf",
+      versionTag: "SAKSHAM_YOP_2025",
+    };
+  }
+
+  const fallbackResumePath = path.join(PUBLIC_DIR, "resume.pdf");
+  if (fs.existsSync(fallbackResumePath)) {
+    return {
+      buffer: fs.readFileSync(fallbackResumePath),
+      filename: "resume.pdf",
+      versionTag: "SAKSHAM_RESUME",
+    };
+  }
+
+  return null;
 }
 
 export function deleteResumeVersion(id: string): boolean {
@@ -125,13 +209,14 @@ export function deleteResumeVersion(id: string): boolean {
     throw new Error("Cannot delete active resume version. Set another version active first.");
   }
 
-  const versionFilePath = path.join(PUBLIC_RESUMES_DIR, target.filename);
-  if (fs.existsSync(versionFilePath)) {
-    try {
-      fs.unlinkSync(versionFilePath);
-    } catch {
-      /* ignore file delete errors */
-    }
+  const dataPath = path.join(DATA_RESUMES_DIR, target.filename);
+  const publicPath = path.join(PUBLIC_RESUMES_DIR, target.filename);
+  
+  if (fs.existsSync(dataPath)) {
+    try { fs.unlinkSync(dataPath); } catch {}
+  }
+  if (fs.existsSync(publicPath)) {
+    try { fs.unlinkSync(publicPath); } catch {}
   }
 
   versions.splice(index, 1);

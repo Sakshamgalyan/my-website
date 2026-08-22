@@ -572,10 +572,17 @@ export default function UploadResumePage() {
                           </button>
                         )}
                         <a
-                          href={`/resumes/${ver.filename}`}
-                          download={`${ver.versionTag}.pdf`}
+                          href={`/api/public/resume/download?id=${ver.id}&view=true`}
                           target="_blank"
                           rel="noreferrer"
+                          className="px-3.5 py-2 bg-[#1c212e] hover:bg-[#252c3d] border border-[#2d3549] text-gray-200 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 active:scale-95"
+                          title="Open PDF preview in new tab"
+                        >
+                          <ExternalLink className="w-3.5 h-3.5 text-cyan-400" /> Preview
+                        </a>
+                        <a
+                          href={`/api/public/resume/download?id=${ver.id}`}
+                          download={`${ver.versionTag}.pdf`}
                           className="px-3.5 py-2 bg-[#1c212e] hover:bg-[#252c3d] border border-[#2d3549] text-gray-200 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 active:scale-95"
                         >
                           <Download className="w-3.5 h-3.5 text-blue-400" /> Download

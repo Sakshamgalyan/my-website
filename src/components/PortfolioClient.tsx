@@ -11,6 +11,8 @@ import dynamic from "next/dynamic";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { useTheme } from "@/components/ThemeProvider";
 import { track } from "@/lib/analytics";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
 
 const Scene3D = dynamic(() => import("@/components/Scene3D"), { ssr: false });
 
@@ -204,15 +206,15 @@ function trackResumeDownload() {
 }
 
 function ResumeButton() {
-  const [downloadUrl, setDownloadUrl] = useState("/SAKSHAM_YOP_2025.pdf");
-  const [downloadName, setDownloadName] = useState("SAKSHAM_YOP_2025.pdf");
+  const [downloadUrl, setDownloadUrl] = useState("/api/public/resume/download");
+  const [downloadName, setDownloadName] = useState("Saksham_Galyan_Resume.pdf");
 
   useEffect(() => {
     fetch("/api/public/resume")
       .then((res) => res.json())
       .then((data) => {
         if (data.ok) {
-          if (data.url) setDownloadUrl(`${data.url}?v=${Date.now()}`);
+          if (data.downloadUrl) setDownloadUrl(data.downloadUrl);
           if (data.downloadName) setDownloadName(data.downloadName);
         }
       })
@@ -443,35 +445,8 @@ export default function PortfolioClient() {
         Skip to main content
       </a>
 
-      {/* Nav */}
-      <motion.nav
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-        className="fixed top-4 left-1/2 -translate-x-1/2 z-50 neu-sm px-5 py-3 flex items-center gap-6 text-sm"
-        aria-label="Primary"
-      >
-        <span className="font-semibold text-gradient">SAKSHAM</span>
-        <ul className="hidden md:flex gap-5 text-muted-foreground list-none m-0 p-0">
-          {[
-            ["about", "About"],
-            ["skills", "Skills"],
-            ["experience", "Work"],
-            ["projects", "Projects"],
-            ["contact", "Contact"],
-          ].map(([id, label]) => (
-            <li key={id}>
-              <a
-                href={`#${id}`}
-                className="hover:text-foreground transition-colors rounded-md px-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-              >
-                {label}
-              </a>
-            </li>
-          ))}
-        </ul>
-        <ThemeToggle />
-      </motion.nav>
+      {/* Shared Nav */}
+      <Navbar />
 
       {/* Hero */}
       <main id="main">
@@ -763,10 +738,9 @@ export default function PortfolioClient() {
         </div>
       </Section>
 
-      <footer className="py-10 text-center text-xs text-muted-foreground">
-        © {new Date().getFullYear()} Saksham. Crafted with care.
-      </footer>
       </main>
+
+      <Footer />
     </div>
   );
 }

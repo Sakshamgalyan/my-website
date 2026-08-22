@@ -3,18 +3,31 @@ import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { Toaster } from "@/components/ui/sonner";
 
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  process.env.SITE_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : process.env.VERCEL_URL
+    ? `https://${process.env.VERCEL_URL}`
+    : "https://saksham.galyan.in");
+
 export const metadata: Metadata = {
-  metadataBase: new URL("https://github.com/sakshamgalyan"),
-  title: "Saksham Galyan — SDE-1 Full-Stack & Backend Engineer Available for Hire",
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: "Saksham Galyan — SDE-1 Full-Stack & Backend Engineer",
+    template: "%s | Saksham Galyan",
+  },
   description:
-    "SDE-1 Full-Stack & Backend Engineer available for hire in India (Remote / On-site). Production experience building IBAN payment backends, real-time pipelines, RBAC microservices, and AI/ML integrations. Expert in Node.js, NestJS, Next.js, TypeScript, PostgreSQL, PyTorch, Docker, and AWS. Open for full-time backend and full-stack opportunities.",
+    "SDE-1 Full-Stack & Backend Engineer available for hire in India (Remote / On-site). Production experience building IBAN payment backends, real-time pipelines, RBAC microservices, and AI/ML integrations. Expert in Node.js, NestJS, Next.js, TypeScript, PostgreSQL, PyTorch, Docker, and AWS.",
   applicationName: "Saksham Galyan Portfolio",
-  authors: [{ name: "Saksham Galyan", url: "https://github.com/sakshamgalyan" }],
+  authors: [{ name: "Saksham Galyan", url: siteUrl }],
   creator: "Saksham Galyan",
   publisher: "Saksham Galyan",
   keywords: [
     "Saksham Galyan",
     "Saksham",
+    "saksham.galyan.in",
     "Saksham Portfolio",
     "Saksham Developer",
     "Saksham Backend Engineer",
@@ -54,11 +67,11 @@ export const metadata: Metadata = {
     },
   },
   alternates: {
-    canonical: "https://github.com/sakshamgalyan",
+    canonical: "/",
   },
   openGraph: {
     type: "profile",
-    url: "https://github.com/sakshamgalyan",
+    url: siteUrl,
     title: "Saksham Galyan - SDE-1 Full-Stack & Backend Engineer Available for Hire",
     description:
       "Available for hire as SDE-1 Full-Stack or Backend Engineer in India (Remote / On-site). Production experience in IBAN payment backends, real-time pipelines, and AI/ML integrations.",
@@ -66,7 +79,7 @@ export const metadata: Metadata = {
     locale: "en_IN",
     images: [
       {
-        url: "https://github.com/sakshamgalyan.png",
+        url: "/project-paysecure.png",
         width: 1200,
         height: 630,
         alt: "Saksham Galyan — SDE-1 Full-Stack & Backend Engineer",
@@ -83,15 +96,15 @@ export const metadata: Metadata = {
     title: "Saksham Galyan - SDE-1 Full-Stack & Backend Engineer Available for Hire",
     description:
       "SDE-1 Full-Stack Engineer building scalable backends, real-time pipelines, and AI/ML fraud detection systems. Open for opportunities.",
-    images: ["https://github.com/sakshamgalyan.png"],
+    images: ["/project-paysecure.png"],
   },
   other: {
     "meta:title":
       "Saksham Galyan - SDE-1 Full-Stack & Backend Engineer Available for Hire | NestJS & Node.js Specialist",
     "geo.region": "IN-HR",
-    "geo.placename": "Faridabad",
-    "geo.position": "28.4089;77.3178",
-    ICBM: "28.4089, 77.3178",
+    "geo.placename": "Gurgaon",
+    "geo.position": "28.4595;77.0266",
+    ICBM: "28.4595, 77.0266",
     "profile:first_name": "Saksham",
     "profile:last_name": "Galyan",
     "profile:username": "sakshamgalyan",
@@ -101,7 +114,7 @@ export const metadata: Metadata = {
 const jsonLdPerson = {
   "@context": "https://schema.org",
   "@type": "Person",
-  "@id": "https://github.com/sakshamgalyan#person",
+  "@id": `${siteUrl}/#person`,
   name: "Saksham Galyan",
   givenName: "Saksham",
   familyName: "Galyan",
@@ -109,8 +122,8 @@ const jsonLdPerson = {
   jobTitle: "SDE-1 Full-Stack & Backend Engineer",
   description:
     "Backend-focused software development engineer building scalable APIs, real-time systems, IBAN payment backends, and cloud infrastructure.",
-  url: "https://github.com/sakshamgalyan",
-  image: "https://github.com/sakshamgalyan.png",
+  url: siteUrl,
+  image: `${siteUrl}/project-paysecure.png`,
   email: "mailto:saksham4503@gmail.com",
   telephone: "+91-8053800541",
   sameAs: [
@@ -136,7 +149,7 @@ const jsonLdPerson = {
   },
   address: {
     "@type": "PostalAddress",
-    addressLocality: "Faridabad",
+    addressLocality: "Gurgaon",
     addressRegion: "Haryana",
     addressCountry: "IN",
   },
@@ -166,19 +179,19 @@ const jsonLdProfilePage = {
   "@context": "https://schema.org",
   "@type": "ProfilePage",
   mainEntity: {
-    "@id": "https://github.com/sakshamgalyan#person",
+    "@id": `${siteUrl}/#person`,
   },
   name: "Saksham Galyan Portfolio",
-  url: "https://github.com/sakshamgalyan",
+  url: siteUrl,
 };
 
 const jsonLdWebSite = {
   "@context": "https://schema.org",
   "@type": "WebSite",
   name: "Saksham Galyan Portfolio",
-  url: "https://github.com/sakshamgalyan",
+  url: siteUrl,
   author: {
-    "@id": "https://github.com/sakshamgalyan#person",
+    "@id": `${siteUrl}/#person`,
   },
 };
 
@@ -187,7 +200,7 @@ const jsonLdService = {
   "@type": "Service",
   name: "Backend & Full-Stack Development Services",
   provider: {
-    "@id": "https://github.com/sakshamgalyan#person",
+    "@id": `${siteUrl}/#person`,
   },
   serviceType: "Software Engineering & System Architecture",
   description:
@@ -233,19 +246,37 @@ const jsonLdBreadcrumb = {
       "@type": "ListItem",
       position: 1,
       name: "Home",
-      item: "https://github.com/sakshamgalyan",
+      item: siteUrl,
     },
     {
       "@type": "ListItem",
       position: 2,
-      name: "About Saksham Galyan",
-      item: "https://github.com/sakshamgalyan#about",
+      name: "Projects",
+      item: `${siteUrl}/projects`,
     },
     {
       "@type": "ListItem",
       position: 3,
-      name: "Projects",
-      item: "https://github.com/sakshamgalyan#projects",
+      name: "Experience",
+      item: `${siteUrl}/experience`,
+    },
+    {
+      "@type": "ListItem",
+      position: 4,
+      name: "Skills",
+      item: `${siteUrl}/skills`,
+    },
+    {
+      "@type": "ListItem",
+      position: 5,
+      name: "About",
+      item: `${siteUrl}/about`,
+    },
+    {
+      "@type": "ListItem",
+      position: 6,
+      name: "Contact",
+      item: `${siteUrl}/contact`,
     },
   ],
 };
